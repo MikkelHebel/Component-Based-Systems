@@ -1,0 +1,8 @@
+target/
+mods-mvn/
+libs/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
