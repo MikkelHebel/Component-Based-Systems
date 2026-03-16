@@ -143,5 +143,8 @@
     <module>Player</module>
     <module>Bullet</module>
     <module>Enemy</module>
+    <module>CommonAsteroids</module>
+    <module>Asteroids</module>
+    <module>Collision</module>
   </modules>
 </project>

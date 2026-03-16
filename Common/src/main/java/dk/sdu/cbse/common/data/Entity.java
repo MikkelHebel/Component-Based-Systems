@@ -10,6 +10,7 @@ public class Entity {
     private double radius;
     private double[] polygonCoordinates;
     private EntityType type;
+    private int health = 1;
 
     public UUID getID() { return id; }
 
@@ -30,4 +31,7 @@ public class Entity {
 
     public EntityType getType() { return type; }
     public void setType(EntityType type) { this.type = type; }
+
+    public int getHealth() { return health; }
+    public void setHealth(int health) { this.health = health; }
 }

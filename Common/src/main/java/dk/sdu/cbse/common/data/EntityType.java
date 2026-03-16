@@ -1,5 +1,5 @@
 package dk.sdu.cbse.common.data;
 
 public enum EntityType {
-    PLAYER, BULLET, ENEMY
+    PLAYER, ENEMY, ASTEROID, PLAYER_BULLET, ENEMY_BULLET
 }

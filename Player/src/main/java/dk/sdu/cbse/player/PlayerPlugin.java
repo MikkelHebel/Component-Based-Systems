@@ -26,7 +26,7 @@ public class PlayerPlugin implements IGamePluginService {
         p.setX(gameData.getDisplayWidth() / 2.0);
         p.setY(gameData.getDisplayHeight() / 2.0);
         p.setRadius(8);
-        
+        p.setHealth(3);
         return p;
     }
 }

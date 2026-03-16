@@ -14,7 +14,7 @@ public class BulletControlSystem implements IEntityProcessingService {
     public void process(GameData gameData, World world) {
         List<Entity> toRemove = new ArrayList<>();
         for (Entity entity : world.getEntities()) {
-            if (entity.getType() != EntityType.BULLET) continue;
+            if (entity.getType() != EntityType.PLAYER_BULLET && entity.getType() != EntityType.ENEMY_BULLET) continue;
 
             double radians = Math.toRadians(entity.getRotation());
             double speed = 400 * gameData.getDelta();

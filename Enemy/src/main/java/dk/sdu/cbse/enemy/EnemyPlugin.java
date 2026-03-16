@@ -19,6 +19,7 @@ public class EnemyPlugin implements IGamePluginService {
             enemy.setX(Math.random() * gameData.getDisplayWidth());
             enemy.setY(Math.random() * gameData.getDisplayHeight());
             enemy.setRotation(Math.random() * 360);
+            enemy.setHealth(2);
             enemies.add(enemy);
             world.addEntity(enemy);
         }
