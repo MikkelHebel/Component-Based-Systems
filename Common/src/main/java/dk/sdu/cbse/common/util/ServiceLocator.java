@@ -34,6 +34,10 @@ public enum ServiceLocator {
             .defineModulesWithOneLoader(config, ClassLoader.getSystemClassLoader());
     }
 
+    public ModuleLayer getPluginLayer() {
+        return pluginLayer;
+    }
+
     public <T> List<T> locateAll(Class<T> service) {
         @SuppressWarnings("unchecked")
         ServiceLoader<T> loader = (ServiceLoader<T>) loaderCache

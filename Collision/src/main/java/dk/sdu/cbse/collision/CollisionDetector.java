@@ -5,6 +5,7 @@ import dk.sdu.cbse.common.data.EntityType;
 import dk.sdu.cbse.common.data.GameData;
 import dk.sdu.cbse.common.data.World;
 import dk.sdu.cbse.common.services.IPostEntityProcessingService;
+import dk.sdu.cbse.common.util.ServiceLocator;
 import dk.sdu.cbse.commonasteroids.IAsteroidSplitter;
 import java.util.ArrayList;
 import java.util.List;
@@ -69,7 +70,7 @@ public class CollisionDetector implements IPostEntityProcessingService {
     }
 
     private void splitAndRemove(Entity asteroid, Entity bullet, World world) {
-        ServiceLoader.load(IAsteroidSplitter.class)
+        ServiceLoader.load(ServiceLocator.INSTANCE.getPluginLayer(), IAsteroidSplitter.class)
                 .stream().findFirst()
                 .map(ServiceLoader.Provider::get)
                 .ifPresent(s -> s.createSplitAsteroid(asteroid, world));

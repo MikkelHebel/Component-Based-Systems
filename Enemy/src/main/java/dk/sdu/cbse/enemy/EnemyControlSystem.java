@@ -5,6 +5,7 @@ import dk.sdu.cbse.common.data.EntityType;
 import dk.sdu.cbse.common.data.GameData;
 import dk.sdu.cbse.common.data.World;
 import dk.sdu.cbse.common.services.IEntityProcessingService;
+import dk.sdu.cbse.common.util.ServiceLocator;
 import dk.sdu.cbse.commonbullet.BulletSPI;
 import java.util.ServiceLoader;
 
@@ -34,7 +35,7 @@ public class EnemyControlSystem implements IEntityProcessingService {
             entity.setY((entity.getY() + gameData.getDisplayHeight()) % gameData.getDisplayHeight());
 
             if (shootTimer >= 3.0) {
-                for (BulletSPI bulletSPI : ServiceLoader.load(BulletSPI.class)) {
+                for (BulletSPI bulletSPI : ServiceLoader.load(ServiceLocator.INSTANCE.getPluginLayer(), BulletSPI.class)) {
                     world.addEntity(bulletSPI.createBullet(entity, gameData));
                 }
             }
