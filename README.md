@@ -1,22 +1,41 @@
-# Component-Based Systems — 1st Assignment
+# Component-Based Systems Labs
 
 ## AsteroidsFX
 
-Build and install all modules, then launch the game:
+A component-based Asteroids game using JPMS and ServiceLoader with a ModuleLayer.
+
+- `mods-mvn/` — Core, Common, JavaFX (module path)
+- `plugins/` — all plugin JARs loaded at runtime via `ServiceLocator` and `ModuleLayer`
 
 ```bash
-mvn install
+mvn clean install
 mvn exec:exec
 ```
 
-`mvn install` compiles every module and copies the JARs into `mods-mvn/`. `mvn exec:exec` launches the game via the Java module path using `Core` as the entry point.
-
 ## ServiceLoaderDictionary
 
-A standalone example demonstrating the ServiceLoader pattern with multiple providers.
+Demonstrates the ServiceLoader pattern with multiple providers (pre-JPMS, META-INF/services).
 
 ```bash
 cd ServiceLoaderDictionary
 mvn package
 mvn exec:java -pl DictionaryApp
+```
+
+## SplitPackageDemo
+
+Demonstrates the JPMS split package problem and how `ModuleLayer` resolves it.
+
+`GreeterEN` and `GreeterDA` both declare package `dk.sdu.cbse.greeting`. Both live in `plugins/`
+Step 1 tries to load them into the same `ModuleLayer` and catches the `LayerInstantiationException`.
+Step 2 loads each into its own child layer, showing both providers work without conflict.
+
+- `mods/` — GreeterAPI only (the SPI contract)
+- `plugins/` — GreeterEN and GreeterDA (the conflicting implementations)
+
+```bash
+cd SplitPackageDemo
+mvn install
+cd App
+java --module-path=mods:target/App-1.0-SNAPSHOT.jar --module=App/dk.sdu.cbse.demo.Main
 ```

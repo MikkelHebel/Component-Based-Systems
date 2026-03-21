@@ -8,8 +8,8 @@ import dk.sdu.cbse.common.data.World;
 import dk.sdu.cbse.common.services.IEntityProcessingService;
 import dk.sdu.cbse.common.services.IGamePluginService;
 import dk.sdu.cbse.common.services.IPostEntityProcessingService;
+import dk.sdu.cbse.common.util.ServiceLocator;
 import java.util.Map;
-import java.util.ServiceLoader;
 import java.util.concurrent.ConcurrentHashMap;
 import javafx.animation.AnimationTimer;
 import javafx.scene.Scene;
@@ -44,7 +44,7 @@ public class Game {
             if (e.getCode() == KeyCode.SPACE) gameData.getKeys().setKey(GameKeys.SPACE, false);
         });
 
-        for (IGamePluginService plugin : ServiceLoader.load(IGamePluginService.class)) {
+        for (IGamePluginService plugin : ServiceLocator.INSTANCE.locateAll(IGamePluginService.class)) {
             plugin.start(gameData, world);
         }
         for (Entity entity : world.getEntities()) {
@@ -77,10 +77,10 @@ public class Game {
     }
 
     private void update() {
-        for (IEntityProcessingService s : ServiceLoader.load(IEntityProcessingService.class)) {
+        for (IEntityProcessingService s : ServiceLocator.INSTANCE.locateAll(IEntityProcessingService.class)) {
             s.process(gameData, world);
         }
-        for (IPostEntityProcessingService s : ServiceLoader.load(IPostEntityProcessingService.class)) {
+        for (IPostEntityProcessingService s : ServiceLocator.INSTANCE.locateAll(IPostEntityProcessingService.class)) {
             s.process(gameData, world);
         }
     }

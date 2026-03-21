@@ -1,5 +1,7 @@
 target/
+mods/
 mods-mvn/
+plugins/
 libs/
 .idea/
 *.iml

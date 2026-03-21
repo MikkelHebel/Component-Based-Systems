@@ -91,6 +91,9 @@
                   <directory>mods-mvn</directory>
                 </fileset>
                 <fileset>
+                  <directory>plugins</directory>
+                </fileset>
+                <fileset>
                   <directory>libs</directory>
                 </fileset>
               </filesets>
@@ -127,7 +130,7 @@
                       <type>jar</type>
                     </artifactItem>
                   </artifactItems>
-                  <outputDirectory>../mods-mvn</outputDirectory>
+                  <outputDirectory>../plugins</outputDirectory>
                 </configuration>
               </execution>
             </executions>
