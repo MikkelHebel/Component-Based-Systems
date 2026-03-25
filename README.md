@@ -12,6 +12,19 @@ mvn clean install
 mvn exec:exec
 ```
 
+## AsteroidsSpring
+
+The same Asteroids game with Spring IoC added to `Core`. JPMS still handles plugin discovery via `ServiceLocator` and `ModuleLayer`; Spring takes over dependency injection — `GameConfig` calls `ServiceLocator` once at startup and wires the three plugin lists into `Game` via constructor injection. `App` bootstraps an `AnnotationConfigApplicationContext` instead of calling `new Game()` directly.
+
+- `mods-mvn/` — Core, Common, JavaFX, and all Spring JARs (module path)
+- `plugins/` — all plugin JARs loaded at runtime via `ServiceLocator` and `ModuleLayer`
+
+```bash
+cd AsteroidsSpring
+mvn clean install
+mvn exec:exec
+```
+
 ## ServiceLoaderDictionary
 
 Demonstrates the ServiceLoader pattern with multiple providers (pre-JPMS, META-INF/services).
