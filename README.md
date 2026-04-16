@@ -8,6 +8,7 @@ A component-based Asteroids game using JPMS and ServiceLoader with a ModuleLayer
 - `plugins/` — all plugin JARs loaded at runtime via `ServiceLocator` and `ModuleLayer`
 
 ```bash
+cd AsteroidsFX
 mvn clean install
 mvn exec:exec
 ```
@@ -24,6 +25,45 @@ cd AsteroidsSpring
 mvn clean install
 mvn exec:exec
 ```
+
+### Unit Tests (AsteroidsSpring)
+
+Tests are written against `AsteroidsSpring` rather than `AsteroidsFX` because `AsteroidsSpring` is the
+final version of the game. The component logic being tested (splitting, movement, input handling) is
+identical between both projects; only the wiring in `Core` changed when Spring was introduced.
+
+Run all tests from the `AsteroidsSpring` root:
+
+```bash
+cd AsteroidsSpring
+mvn test -pl Asteroids,Player
+```
+
+#### AsteroidSplitterImpl (`Asteroids` module)
+
+Tests use JUnit 5 with Mockito BDD-style verification (`@Spy` + `then().should()`).
+
+| Test | What it verifies |
+|---|---|
+| `asteroidSplits_intoTwoEntities` | Radius 16 produces exactly two child entities |
+| `asteroidDoesNotSplit_belowMinRadius` | Radius 14 (half = 7) produces no children |
+| `splitAsteroids_haveHalfRadius` | Each child carries exactly half the parent radius (8.0) |
+
+#### AsteroidProcessor (`Asteroids` module)
+
+| Test | What it verifies |
+|---|---|
+| `asteroidMoves_inDirectionOfRotation` | Rotation 0 increases x by 80 per second, y unchanged |
+| `asteroid_wrapsAroundRightEdge` | x=790 wraps to 70 after one tick on an 800-wide screen |
+| `nonAsteroidEntities_areNotMoved` | Non-ASTEROID types are skipped entirely |
+
+#### PlayerControlSystem (`Player` module)
+
+| Test | What it verifies |
+|---|---|
+| `playerRotatesLeft_whenLeftKeyHeld` | LEFT key decreases rotation by 5 degrees per tick |
+| `playerMovesForward_whenUpKeyHeld` | UP key with rotation 0 increases x by 200 per second |
+| `playerDoesNotMove_withNoKeysHeld` | Position and rotation are unchanged when no keys are held |
 
 ## ServiceLoaderDictionary
 
