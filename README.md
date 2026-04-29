@@ -65,6 +65,39 @@ Tests use JUnit 5 with Mockito BDD-style verification (`@Spy` + `then().should()
 | `playerMovesForward_whenUpKeyHeld` | UP key with rotation 0 increases x by 200 per second |
 | `playerDoesNotMove_withNoKeysHeld` | Position and rotation are unchanged when no keys are held |
 
+## AsteroidsMicroService
+
+Extends `AsteroidsSpring` with a separate scoring microservice. `ScoringService` is a standalone
+Spring Boot REST API that tracks the running score in memory. `CollisionDetector` reports destroyed
+asteroids (+10 pts) and destroyed enemies (+25 pts) to it via `java.net.http.HttpClient` (fire-and-forget
+so the game loop never blocks). The game runs normally if the service is not reachable.
+
+Start the scoring service first, then run the game:
+
+```bash
+cd AsteroidsMicroService/ScoringService
+mvn spring-boot:run
+```
+
+```bash
+cd AsteroidsMicroService
+mvn clean install
+mvn exec:exec
+```
+
+Query the current score at any time:
+
+```bash
+curl http://localhost:8080/score
+```
+
+### Scoring Service Endpoints
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/score` | Returns `{"score": N}` |
+| `POST` | `/score/add?points=N` | Adds N to the score, returns new total |
+
 ## ServiceLoaderDictionary
 
 Demonstrates the ServiceLoader pattern with multiple providers (pre-JPMS, META-INF/services).
