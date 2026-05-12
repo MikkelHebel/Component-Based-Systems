@@ -1,5 +1,21 @@
 # Component-Based Systems Labs
 
+## AsteroidsServiceLocator
+
+The same Asteroids game using the pre-JPMS SPI pattern. No `module-info.java` anywhere.
+Services are registered via `META-INF/services/<interface-fqcn>` text files bundled inside each plugin JAR, and
+discovered by `ServiceLoader.load(service)` scanning the thread context classloader across the full
+classpath. The `ServiceLocator` class is a thin cache wrapper with no `ModuleLayer` logic.
+
+- `libs/` — all game JARs (Core, Common, plugins) on the classpath
+- `javafx-mods/` — JavaFX JARs on the module path (JavaFX is distributed as named modules regardless)
+
+```bash
+cd AsteroidsServiceLocator
+mvn clean install
+mvn exec:exec
+```
+
 ## AsteroidsFX
 
 A component-based Asteroids game using JPMS and ServiceLoader with a ModuleLayer.

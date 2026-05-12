@@ -1,0 +1,109 @@
+package dk.sdu.cbse;
+
+import dk.sdu.cbse.common.data.Entity;
+import dk.sdu.cbse.common.data.EntityType;
+import dk.sdu.cbse.common.data.GameData;
+import dk.sdu.cbse.common.data.GameKeys;
+import dk.sdu.cbse.common.data.World;
+import dk.sdu.cbse.common.services.IEntityProcessingService;
+import dk.sdu.cbse.common.services.IGamePluginService;
+import dk.sdu.cbse.common.services.IPostEntityProcessingService;
+import dk.sdu.cbse.common.util.ServiceLocator;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import javafx.animation.AnimationTimer;
+import javafx.scene.Scene;
+import javafx.scene.input.KeyCode;
+import javafx.scene.layout.Pane;
+import javafx.scene.shape.Polygon;
+import javafx.stage.Stage;
+
+public class Game {
+    private final GameData gameData = new GameData();
+    private final World world = new World();
+    private final Map<Entity, Polygon> polygons = new ConcurrentHashMap<>();
+    private final Pane gameWindow = new Pane();
+
+    public void start(Stage window) {
+        gameWindow.setPrefSize(gameData.getDisplayWidth(), gameData.getDisplayHeight());
+        gameWindow.setStyle("-fx-background-color: white;");
+
+        Scene scene = new Scene(gameWindow);
+        scene.setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.LEFT)  gameData.getKeys().setKey(GameKeys.LEFT, true);
+            if (e.getCode() == KeyCode.RIGHT) gameData.getKeys().setKey(GameKeys.RIGHT, true);
+            if (e.getCode() == KeyCode.UP)    gameData.getKeys().setKey(GameKeys.UP, true);
+            if (e.getCode() == KeyCode.DOWN)  gameData.getKeys().setKey(GameKeys.DOWN, true);
+            if (e.getCode() == KeyCode.SPACE) gameData.getKeys().setKey(GameKeys.SPACE, true);
+        });
+        scene.setOnKeyReleased(e -> {
+            if (e.getCode() == KeyCode.LEFT)  gameData.getKeys().setKey(GameKeys.LEFT, false);
+            if (e.getCode() == KeyCode.RIGHT) gameData.getKeys().setKey(GameKeys.RIGHT, false);
+            if (e.getCode() == KeyCode.UP)    gameData.getKeys().setKey(GameKeys.UP, false);
+            if (e.getCode() == KeyCode.DOWN)  gameData.getKeys().setKey(GameKeys.DOWN, false);
+            if (e.getCode() == KeyCode.SPACE) gameData.getKeys().setKey(GameKeys.SPACE, false);
+        });
+
+        for (IGamePluginService plugin : ServiceLocator.INSTANCE.locateAll(IGamePluginService.class)) {
+            plugin.start(gameData, world);
+        }
+        for (Entity entity : world.getEntities()) {
+            Polygon polygon = new Polygon(entity.getPolygonCoordinates());
+            polygon.setStroke(entity.getType() == EntityType.ENEMY ? javafx.scene.paint.Color.RED : javafx.scene.paint.Color.BLACK);
+            polygon.setFill(javafx.scene.paint.Color.TRANSPARENT);
+            polygons.put(entity, polygon);
+            gameWindow.getChildren().add(polygon);
+        }
+
+        window.setScene(scene);
+        window.setTitle("Asteroids Game");
+        window.show();
+    }
+
+    public void render() {
+        new AnimationTimer() {
+            private long lastTime = 0;
+
+            @Override
+            public void handle(long now) {
+                if (lastTime == 0) { lastTime = now; return; }
+                gameData.setDelta((now - lastTime) / 1_000_000_000f);
+                lastTime = now;
+                update();
+                draw();
+                gameData.getKeys().update();
+            }
+        }.start();
+    }
+
+    private void update() {
+        for (IEntityProcessingService s : ServiceLocator.INSTANCE.locateAll(IEntityProcessingService.class)) {
+            s.process(gameData, world);
+        }
+        for (IPostEntityProcessingService s : ServiceLocator.INSTANCE.locateAll(IPostEntityProcessingService.class)) {
+            s.process(gameData, world);
+        }
+    }
+
+    private void draw() {
+        for (Entity entity : polygons.keySet()) {
+            if (!world.getEntities().contains(entity)) {
+                Polygon p = polygons.remove(entity);
+                if (p != null) gameWindow.getChildren().remove(p);
+            }
+        }
+        for (Entity entity : world.getEntities()) {
+            Polygon polygon = polygons.get(entity);
+            if (polygon == null) {
+                polygon = new Polygon(entity.getPolygonCoordinates());
+                polygon.setStroke(entity.getType() == EntityType.ENEMY ? javafx.scene.paint.Color.RED : javafx.scene.paint.Color.BLACK);
+                polygon.setFill(javafx.scene.paint.Color.TRANSPARENT);
+                polygons.put(entity, polygon);
+                gameWindow.getChildren().add(polygon);
+            }
+            polygon.setTranslateX(entity.getX());
+            polygon.setTranslateY(entity.getY());
+            polygon.setRotate(entity.getRotation());
+        }
+    }
+}
