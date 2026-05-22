@@ -1,5 +1,56 @@
 # Component-Based Systems Labs
 
+## Prerequisites
+
+- **Java 17** or later (`java -version`)
+- **Maven 3.8+** (`mvn -version`)
+
+## AsteroidsPortfolio
+
+The portfolio version of the game, built on top of AsteroidsMicroService. Adds two new plugin modules:
+
+- **Map** (`Map/`) implements the `MapService` SPI, returns a space background image.
+Core discovers it at runtime via `ServiceLoader` removing the JAR reverts to a
+plain black background.
+- **CheatMenu** (`CheatMenuPlugin/`) a **standalone project** with no build time coupling
+  to AsteroidsPortfolio. Demonstrates that a truly external plugin can be dropped in without
+  touching the main project at all. Press **Escape** ingame to pause and open the settings
+  window (player speed, enemy speed, shoot cooldown, lives).
+
+### Design decision: CheatMenuPlugin as a standalone project
+
+`CheatMenuPlugin` lives outside the AsteroidsPortfolio Maven multi-module build. This is
+intentional, By keeping CheatMenuPlugin separate AsteroidsPortfolio has zero knowledge of it at any stage.
+The game discovers it purely at runtime via `ServiceLoader` from the `plugins/` directory.
+
+### Build and run
+
+Start the scoring service first:
+
+```bash
+cd AsteroidsMicroService/ScoringService
+mvn spring-boot:run
+```
+
+Build and run the game:
+
+```bash
+cd AsteroidsPortfolio
+mvn clean install
+mvn exec:exec
+```
+
+To enable the cheat menu, build the standalone plugin (requires AsteroidsPortfolio to be
+installed first so `Common` is in the local Maven repo):
+
+```bash
+cd CheatMenuPlugin
+mvn install
+```
+
+This copies `CheatMenuPlugin-1.0-SNAPSHOT.jar` into `AsteroidsPortfolio/plugins/`. The next
+`mvn exec:exec` will pick it up. Delete the JAR to disable it.
+
 ## AsteroidsServiceLocator
 
 The same Asteroids game using the pre-JPMS SPI pattern. No `module-info.java` anywhere.
@@ -31,7 +82,7 @@ mvn exec:exec
 
 ## AsteroidsSpring
 
-The same Asteroids game with Spring IoC added to `Core`. JPMS still handles plugin discovery via `ServiceLocator` and `ModuleLayer`; Spring takes over dependency injection — `GameConfig` calls `ServiceLocator` once at startup and wires the three plugin lists into `Game` via constructor injection. `App` bootstraps an `AnnotationConfigApplicationContext` instead of calling `new Game()` directly.
+The same Asteroids game with Spring IoC added to `Core`. JPMS still handles plugin discovery via `ServiceLocator` and `ModuleLayer` Spring takes over dependency injection — `GameConfig` calls `ServiceLocator` once at startup and wires the three plugin lists into `Game` via constructor injection. `App` bootstraps an `AnnotationConfigApplicationContext` instead of calling `new Game()` directly.
 
 - `mods-mvn/` — Core, Common, JavaFX, and all Spring JARs (module path)
 - `plugins/` — all plugin JARs loaded at runtime via `ServiceLocator` and `ModuleLayer`
@@ -46,7 +97,7 @@ mvn exec:exec
 
 Tests are written against `AsteroidsSpring` rather than `AsteroidsFX` because `AsteroidsSpring` is the
 final version of the game. The component logic being tested (splitting, movement, input handling) is
-identical between both projects; only the wiring in `Core` changed when Spring was introduced.
+identical between both projects only the wiring in `Core` changed when Spring was introduced.
 
 Run all tests from the `AsteroidsSpring` root:
 
