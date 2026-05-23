@@ -29,6 +29,11 @@ public class GameData {
     private float enemyShootCooldown = 3.0f;
     private int playerMaxHealth = 3;
 
+    private boolean gameOver = false;
+
+    public boolean isGameOver() { return gameOver; }
+    public void setGameOver(boolean v) { this.gameOver = v; }
+
     public boolean isPaused() { return paused; }
     public void setPaused(boolean p) { this.paused = p; }
 

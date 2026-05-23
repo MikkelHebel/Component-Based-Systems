@@ -35,6 +35,7 @@ public class Game {
 
     private final Text scoreText = new Text("Score: 0");
     private final Text livesText = new Text("Lives: 3");
+    private final Text gameOverText = new Text("Game Over");
 
     public Game(List<IGamePluginService> plugins,
                 List<IEntityProcessingService> processors,
@@ -72,6 +73,14 @@ public class Game {
         livesText.setX(10);
         livesText.setY(44);
         gameWindow.getChildren().add(livesText);
+
+        gameOverText.setFont(Font.font("Arial", javafx.scene.text.FontWeight.BOLD, 72));
+        gameOverText.setFill(javafx.scene.paint.Color.RED);
+        gameOverText.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+        gameOverText.setWrappingWidth(gameData.getDisplayWidth());
+        gameOverText.setY(gameData.getDisplayHeight() / 2.0);
+        gameOverText.setVisible(false);
+        gameWindow.getChildren().add(gameOverText);
 
         Scene scene = new Scene(gameWindow);
         scene.setOnKeyPressed(e -> {
@@ -124,7 +133,7 @@ public class Game {
     }
 
     private void update() {
-        if (gameData.isPaused()) return;
+        if (gameData.isPaused() || gameData.isGameOver()) return;
         for (IEntityProcessingService s : processors) {
             s.process(gameData, world);
         }
@@ -167,5 +176,10 @@ public class Game {
 
         livesText.setText("Lives: " + playerLives);
         livesText.toFront();
+
+        if (gameData.isGameOver()) {
+            gameOverText.setVisible(true);
+            gameOverText.toFront();
+        }
     }
 }

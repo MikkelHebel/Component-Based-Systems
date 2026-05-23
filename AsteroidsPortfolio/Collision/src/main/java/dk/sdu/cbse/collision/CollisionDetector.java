@@ -68,6 +68,9 @@ public class CollisionDetector implements IPostEntityProcessingService {
                 // all other collisions (ship + asteroid, ship + ship): instant kill both
                 world.removeEntity(e1);
                 world.removeEntity(e2);
+                if (t1 == EntityType.PLAYER || t2 == EntityType.PLAYER) {
+                    gameData.setGameOver(true);
+                }
             }
         }
     }
@@ -87,6 +90,9 @@ public class CollisionDetector implements IPostEntityProcessingService {
             world.removeEntity(entity);
             if (entity.getType() == EntityType.ENEMY) {
                 gameData.addScore(25);
+            }
+            if (entity.getType() == EntityType.PLAYER) {
+                gameData.setGameOver(true);
             }
         }
     }
