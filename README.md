@@ -5,6 +5,19 @@
 - **Java 17** or later (`java -version`)
 - **Maven 3.8+** (`mvn -version`)
 
+## Repository Structure
+
+| Folder | Lab | Description |
+|--------|-----|-------------|
+| `AsteroidsFX/` | L1–L4 | Baseline game — JPMS modules, ServiceLoader, provides/uses |
+| `AsteroidsServiceLocator/` | L2–L3 | Pre-JPMS version using `META-INF/services` files |
+| `SplitPackageDemo/` | L5 | Split-package error demo and resolution via `ModuleLayer` |
+| `AsteroidsSpring/` | L6 | Spring IoC replaces ServiceLoader; `@Autowired` + `opens` |
+| `AsteroidsMicroService/` | L9 | Adds Spring Boot `ScoringService` REST microservice |
+| `AsteroidsPortfolio/` | Portfolio | Complete submission — Map background, CheatMenu plugin, game-over |
+| `CheatMenuPlugin/` | Portfolio | Standalone plugin (separate Maven project, zero build-time coupling) |
+| `ServiceLoaderDictionary/` | Extra | Side demo: SPI pattern applied to dictionary lookup |
+
 ## AsteroidsPortfolio
 
 The portfolio version of the game, built on top of AsteroidsMicroService. Adds two new plugin modules:
