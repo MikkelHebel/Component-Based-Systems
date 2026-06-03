@@ -1,4 +1,4 @@
-# Component-Based Systems Labs
+# Component Based Systems Labs
 
 ## Prerequisites
 
@@ -12,7 +12,7 @@
 | `AsteroidsFX/` | L1–L4 | Baseline game — JPMS modules, ServiceLoader, provides/uses |
 | `AsteroidsServiceLocator/` | L2–L3 | Pre-JPMS version using `META-INF/services` files |
 | `SplitPackageDemo/` | L5 | Split-package error demo and resolution via `ModuleLayer` |
-| `AsteroidsSpring/` | L6 | Spring IoC replaces ServiceLoader; `@Autowired` + `opens` |
+| `AsteroidsSpring/` | L6 | Spring IoC replaces manual wiring; `@Configuration` + `opens` |
 | `AsteroidsMicroService/` | L9 | Adds Spring Boot `ScoringService` REST microservice |
 | `AsteroidsPortfolio/` | Portfolio | Complete submission — Map background, CheatMenu plugin, game-over |
 | `CheatMenuPlugin/` | Portfolio | Standalone plugin (separate Maven project, zero build-time coupling) |
@@ -20,32 +20,16 @@
 
 ## AsteroidsPortfolio
 
-The portfolio version of the game, built on top of AsteroidsMicroService. Adds two new plugin modules:
+The portfolio version of the game, built on top of AsteroidsSpring. Adds two new plugin modules:
 
-- **Map** (`Map/`) implements the `MapService` SPI, returns a space background image.
-Core discovers it at runtime via `ServiceLoader` removing the JAR reverts to a
-plain black background.
-- **CheatMenu** (`CheatMenuPlugin/`) a **standalone project** with no build time coupling
-  to AsteroidsPortfolio. Demonstrates that a truly external plugin can be dropped in without
-  touching the main project at all. Press **Escape** ingame to pause and open the settings
-  window (player speed, enemy speed, shoot cooldown, lives).
-
-### Design decision: CheatMenuPlugin as a standalone project
-
-`CheatMenuPlugin` lives outside the AsteroidsPortfolio Maven multi-module build. This is
-intentional, By keeping CheatMenuPlugin separate AsteroidsPortfolio has zero knowledge of it at any stage.
-The game discovers it purely at runtime via `ServiceLoader` from the `plugins/` directory.
+- **Map** (`Map/`) implements the `MapService` SPI and returns a URI to a space background
+  image. Core discovers it at runtime via `ServiceLoader`; removing the JAR reverts to a
+  plain black background.
+- **CheatMenu** (`CheatMenuPlugin/`) — a standalone Maven project with zero build-time coupling
+  to AsteroidsPortfolio. The game discovers it purely at runtime via `ServiceLoader` scanning
+  `plugins/`. Press **Escape** in-game to open the settings window (speed, cooldown, lives).
 
 ### Build and run
-
-Start the scoring service first:
-
-```bash
-cd AsteroidsMicroService/ScoringService
-mvn spring-boot:run
-```
-
-Build and run the game:
 
 ```bash
 cd AsteroidsPortfolio
@@ -63,6 +47,17 @@ mvn install
 
 This copies `CheatMenuPlugin-1.0-SNAPSHOT.jar` into `AsteroidsPortfolio/plugins/`. The next
 `mvn exec:exec` will pick it up. Delete the JAR to disable it.
+
+### Unit Tests
+
+Nine tests across three classes (`AsteroidSplitterImpl`, `AsteroidProcessor`,
+`PlayerControlSystem`) using JUnit 5 + Mockito BDD (`@Spy` + `then().should()`).
+Run from the portfolio root:
+
+```bash
+cd AsteroidsPortfolio
+mvn test -pl Asteroids,Player
+```
 
 ## AsteroidsServiceLocator
 
@@ -95,7 +90,17 @@ mvn exec:exec
 
 ## AsteroidsSpring
 
-The same Asteroids game with Spring IoC added to `Core`. JPMS still handles plugin discovery via `ServiceLocator` and `ModuleLayer` Spring takes over dependency injection — `GameConfig` calls `ServiceLocator` once at startup and wires the three plugin lists into `Game` via constructor injection. `App` bootstraps an `AnnotationConfigApplicationContext` instead of calling `new Game()` directly.
+Extends AsteroidsFX by replacing manual plugin wiring in `Core` with Spring IoC. A
+`@Configuration(proxyBeanMethods = false)` class (`GameConfig`) calls `ServiceLocator`
+once at startup to collect the three SPI lists (`IGamePluginService`,
+`IEntityProcessingService`, `IPostEntityProcessingService`) and declares them as `@Bean`s.
+Spring then injects them into `Game` via constructor injection. `App` bootstraps an
+`AnnotationConfigApplicationContext` instead of calling `new Game()` directly.
+
+`proxyBeanMethods = false` is required because Spring's default CGLIB subclassing conflicts
+with JPMS strong encapsulation — `GameConfig` lives in a package that is `opens`ed to Spring
+but not exported, so CGLIB cannot subclass it. With proxy methods disabled, Spring injects
+already-constructed singleton beans as constructor parameters, which is fully JPMS-compatible.
 
 - `mods-mvn/` — Core, Common, JavaFX, and all Spring JARs (module path)
 - `plugins/` — all plugin JARs loaded at runtime via `ServiceLocator` and `ModuleLayer`
@@ -106,44 +111,12 @@ mvn clean install
 mvn exec:exec
 ```
 
-### Unit Tests (AsteroidsSpring)
-
-Tests are written against `AsteroidsSpring` rather than `AsteroidsFX` because `AsteroidsSpring` is the
-final version of the game. The component logic being tested (splitting, movement, input handling) is
-identical between both projects only the wiring in `Core` changed when Spring was introduced.
-
-Run all tests from the `AsteroidsSpring` root:
+The unit tests in `Asteroids/` and `Player/` were written at this stage and are carried
+forward unchanged into `AsteroidsPortfolio`. Run them from either project root:
 
 ```bash
-cd AsteroidsSpring
 mvn test -pl Asteroids,Player
 ```
-
-#### AsteroidSplitterImpl (`Asteroids` module)
-
-Tests use JUnit 5 with Mockito BDD-style verification (`@Spy` + `then().should()`).
-
-| Test | What it verifies |
-|---|---|
-| `asteroidSplits_intoTwoEntities` | Radius 16 produces exactly two child entities |
-| `asteroidDoesNotSplit_belowMinRadius` | Radius 14 (half = 7) produces no children |
-| `splitAsteroids_haveHalfRadius` | Each child carries exactly half the parent radius (8.0) |
-
-#### AsteroidProcessor (`Asteroids` module)
-
-| Test | What it verifies |
-|---|---|
-| `asteroidMoves_inDirectionOfRotation` | Rotation 0 increases x by 80 per second, y unchanged |
-| `asteroid_wrapsAroundRightEdge` | x=790 wraps to 70 after one tick on an 800-wide screen |
-| `nonAsteroidEntities_areNotMoved` | Non-ASTEROID types are skipped entirely |
-
-#### PlayerControlSystem (`Player` module)
-
-| Test | What it verifies |
-|---|---|
-| `playerRotatesLeft_whenLeftKeyHeld` | LEFT key decreases rotation by 5 degrees per tick |
-| `playerMovesForward_whenUpKeyHeld` | UP key with rotation 0 increases x by 200 per second |
-| `playerDoesNotMove_withNoKeysHeld` | Position and rotation are unchanged when no keys are held |
 
 ## AsteroidsMicroService
 
