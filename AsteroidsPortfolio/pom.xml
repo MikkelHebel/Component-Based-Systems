@@ -107,7 +107,6 @@
               <workingDirectory>.</workingDirectory>
               <arguments>
                 <argument>--module-path=mods-mvn</argument>
-                <argument>--add-modules=java.net.http</argument>
                 <argument>--module=Core/dk.sdu.cbse.App</argument>
               </arguments>
             </configuration>
@@ -187,8 +186,6 @@
     <module>CommonAsteroids</module>
     <module>Asteroids</module>
     <module>Collision</module>
-    <module>Score</module>
-    <module>ScoringService</module>
     <module>Map</module>
   </modules>
 </project>
